@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IGANI Web-Local 2026</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Grid Builder Game</h1>
+    </header>
+  <nav>
+    <div class="nav-container">
+      <div class="nav-links">
+      <a href="index.html" class="active"> Home</a>
+      <a href="help.html">Help</a>
+      </div>
+      </div>
+  </nav>
+
+  <!-- Command Bar -->
+   <div class="app-container">
+   <div id= "commandBar">
+  
+  <button id="type1">Type 1</button>
+  <button id="type2">Type 2</button>
+  <button id="type3">Type 3</button>
+  <button id="remove">Remove</button>
+
+  <button id="reset">Reset</button>
+
+  <br><br>
+  
+  <label><input type="checkbox" id="buildCheckBox" checked> Build Mode </label>
+  <label><input type="checkbox" id="displayCheckBox"> Display Mode</label>
+  <label><input type="checkbox" id="cheatMode" checked> Cheat Mode</label>
+
+  <div id="activeType">Active Type: 0</div>
+  <div id="statusArea">Game Ready</div>
+
+  </div>
+  
+
+
+  <!-- Grid -->
+  <div class ="grid-container">
+    <div class="player-section">
+      <h2>Player 1</h2>
+      <div id="grid1"></div>
+    </div>
+
+    <div class="player-section">
+      <h2>Player 2</h2>
+      <div id="grid2"></div>
+      </div>
+    </div>
+
+  <!-- Detail Area -->
+   <div id="squareinfoArea"> Square info will appear here</div>
+   </div>
+<script type="module" src="js/controller.js"></script>
+
+
+</body>
+</html>
+
+
+  
+
+  
