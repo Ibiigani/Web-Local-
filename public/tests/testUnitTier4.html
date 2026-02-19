@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T4: Visibility & Expose Tests</title>
+
+    <!-- QUnit -->
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.21.0.css">
+    <script src="https://code.jquery.com/qunit/qunit-2.21.0.js"></script>
+
+    <style>
+        iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #aaa;
+            margin-top: 10px;
+        }
+
+        #qunit {
+            position: static !important;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Grid Visibility & Expose Tests</h1>
+
+<!-- Load the real app -->
+<iframe id="appFrame" src="../index.html"></iframe>
+
+<div id="qunit"></div>
+<div id="qunit-fixture"></div>
+
+<script>
+    const iframe = document.getElementById("appFrame");
+
+    iframe.onload = function () {
+        //get display elements
+        let doc = iframe.contentDocument;
+        let displayInfoArea = doc.getElementById("squareInfoArea");
+
+        //get button elements
+        let t1Button = doc.getElementById("type1");
+        let t2Button = doc.getElementById("type2");
+        let t3Button = doc.getElementById("type3");
+        let remove = doc.getElementById("remove");
+        let reset = doc.getElementById("reset");
+        const buildCheckBox = doc.getElementById("buildCheckBox");
+        const displayCheckBox = doc.getElementById("displayCheckBox");
+        const activeType = doc.getElementById("activeType");
+
+        //load classes
+        const Type1 = iframe.contentWindow.Type1;
+        const hiddenChar = iframe.contentWindow.hiddenChar
+
+        //get base model
+        let grid = iframe.contentWindow.getModelData();
+
+        QUnit.module("Visibility & Expose tests", function (hooks) {
+            hooks.beforeEach(function (assert) {
+                doc = iframe.contentDocument;
+
+                // ensure build mode
+                if (!buildCheckBox.checked)
+                    buildCheckBox.click();
+
+                //ensure clean test
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        remove.click()
+                        let id = "btn_" + i + "_" + j;
+                        let btn = doc.getElementById(id);
+                        btn.click();
+                    }
+                }
+
+                grid = iframe.contentWindow.getModelData();
+            });
+
+            QUnit.test("Squares hidden when building unchecked", function (assert) {
+
+                // Ensure play mode
+                if (buildCheckBox.checked)
+                    buildCheckBox.click();
+
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let id = "btn_" + i + "_" + j;
+                        let btn = doc.getElementById(id);
+                        let btnText = btn.innerHTML.split("\n")[0];//get first line
+                        assert.equal(btnText, "_", id + " has in hidden value");
+                    }
+                }
+            });
+
+            QUnit.test("Clicking a square exposes it in play mode", function (assert) {
+
+                // Pick a squares to expose
+                const row = 1, col = 1;
+                const id = "btn_" + row + "_" + col;
+                const btn = doc.getElementById(id);
+                const row2 = 2, col2 = 2;
+                const id2 = "btn_" + row2 + "_" + col2;
+                const btn2 = doc.getElementById(id2);
+
+                // Click the button to change these types
+                t1Button.click();
+                btn.click();
+                t2Button.click();
+                btn2.click();
+
+                // Turn off building visibility to simulate play mode
+                if (buildCheckBox.checked)
+                    buildCheckBox.click();
+
+                // Click the button to expose it
+                btn.click();
+                btn2.click();
+
+                // Loop through all squares and check their display
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let checkId = "btn_" + i + "_" + j;
+                        let checkBtn = doc.getElementById(checkId);
+                        let btnText = checkBtn.innerHTML.split("\n")[0]; // first line
+
+                        if (i === row && j === col) {
+                            // This one should be exposed (shows its value, e.g., "0" or current type)
+                            assert.equal(btnText, "1", checkId + " is exposed");
+                        } else if (i === row2 && j === col2) {
+                            // This one should be exposed (shows its value, e.g., "0" or current type)
+                            assert.equal(btnText, "2", checkId + " is exposed");
+                        } else {
+                            // All others should remain hidden
+                            assert.equal(btnText, hiddenChar, checkId + " remains hidden");
+                        }
+                    }
+                }
+            });
+
+            QUnit.test("Expose a square with Type 2 in play mode", function (assert) {
+
+                // Ensure build mode is ON
+                if (!buildCheckBox.checked)
+                    buildCheckBox.click();
+
+                // Pick a square to modify
+                const row = 2, col = 2;
+                const id = "btn_" + row + "_" + col;
+                const btn = doc.getElementById(id);
+
+                // Set the square to Type 2 in build mode
+                t2Button.click();      // Select Type 2
+                btn.click();            // Apply Type 2
+
+                // Switch to play mode (turn off build visibility)
+                if (buildCheckBox.checked)
+                    buildCheckBox.click();
+
+                // Click the same square to expose it in play mode
+                btn.click();
+
+                // Loop through all squares and check display
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let checkId = "btn_" + i + "_" + j;
+                        let checkBtn = doc.getElementById(checkId);
+                        let btnText = checkBtn.innerHTML.split("\n")[0]; // first line
+
+                        if (i === row && j === col) {
+                            // This one should show Type 2
+                            assert.equal(btnText, "2", checkId + " is exposed as Type 2");
+                        } else {
+                            // All others should remain hidden
+                            assert.equal(btnText, hiddenChar, checkId + " remains hidden");
+                        }
+                    }
+                }
+            });
+
+
+        }); // end module
+    };
+</script>
+
+</body>
+</html>

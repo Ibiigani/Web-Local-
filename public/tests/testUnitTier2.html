@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T2/3: Initial State Tests</title>
+
+    <!-- QUnit -->
+    <link rel="stylesheet"
+          href="https://code.jquery.com/qunit/qunit-2.21.0.css">
+    <script src="https://code.jquery.com/qunit/qunit-2.21.0.js"></script>
+
+    <style>
+        iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #aaa;
+            margin-top: 10px;
+        }
+
+        #qunit {
+            position: static !important;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Initial State Tests</h1>
+
+<!-- Load the real app -->
+<iframe id="appFrame" src="../index.html"></iframe>
+
+<div id="qunit"></div>
+<div id="qunit-fixture"></div>
+
+<script>
+
+
+    //when the app has loaded, run tests
+    const iframe = document.getElementById("appFrame");
+    iframe.onload = function () {
+
+        //get visual elements
+        let doc = iframe.contentDocument;
+        let displayInfoArea = doc.getElementById("squareInfoArea");
+
+        //get button elements
+        let t1Button = doc.getElementById("type1");
+        let t2Button = doc.getElementById("type2");
+        let t3Button = doc.getElementById("type3");
+        let remove = doc.getElementById("remove");
+        let reset = doc.getElementById("reset");
+        const buildCheckBox = doc.getElementById("buildCheckBox");
+        const displayCheckBox = doc.getElementById("displayCheckBox");
+        const activeType = doc.getElementById("activeType");
+
+
+        //get base model
+        const grid = iframe.contentWindow.getModelData();
+
+        //Tier 2: Check is views are there
+        QUnit.module("Tier 2: Check initial states", function () {
+
+            QUnit.test("Display areas exists", function (assert) {
+                assert.ok(displayCheckBox != null, "There is a grid area display area");
+                assert.ok(activeType != null, "There is a type display area");
+            });
+
+            QUnit.test("Checkboxes and commands exist", function (assert) {
+                assert.ok(t1Button != null, "There is a not type 1 button");
+                assert.ok(t2Button != null, "There is a not type 2 button");
+                assert.ok(t3Button != null, "There is a not type 3 button");
+                assert.ok(remove != null, "There is a not removal button");
+                assert.ok(reset != null, "There is a not reset button");
+            });
+
+            QUnit.test("All grid buttons exist", function (assert) {
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let id = "btn_" + i + "_" + j;
+                        let btn = doc.getElementById(id);
+                        assert.ok(btn != null, id + " exists");
+                    }
+                }
+            });
+        });
+
+        //Tier 2: Check initial states
+        QUnit.module("Tier 2: Check initial states", function () {
+            QUnit.test("Checkboxes start in correct checked state", function (assert) {
+                assert.ok(buildCheckBox.checked, "Building checkbox starts checked");
+                assert.notOk(displayCheckBox.checked, "Display Info checkbox starts unchecked");
+            });
+
+            QUnit.test("Grid initializes as 3x3", function (assert) {
+                assert.equal(grid.getRowSize(), 3, "3 rows");
+                assert.equal(grid.getColSize(), 3, "3 columns");
+            });
+
+            QUnit.test("Can display info initial state", function (assert) {
+                let temp = displayInfoArea.innerHTML
+                temp = temp.split("\n")[0] //get first line
+                assert.equal(temp, "0 0 Type: 0", "Display correct initially");
+                assert.equal(activeType.innerText.split('n')[0], "Active Type: 1", "Active Type starting string correct");
+            });
+
+
+            QUnit.test("Initial Grid Data correct", function (assert) {
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let square = grid.getArea(i, j);
+                        assert.equal(square.toString(), "0", `${i} ${j} has correct starting value`);
+                    }
+                }
+            });
+
+            QUnit.test("Button text matches value when visible", function (assert) {
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let id = "btn_" + i + "_" + j;
+                        let btn = doc.getElementById(id);
+                        let btnText = btn.innerHTML.split("\n")[0];//get first line
+                        assert.equal(btnText, "0", id + " has correct starting value");
+                    }
+                }
+            });
+
+
+        });
+
+    };
+</script>
+
+</body>
+</html>

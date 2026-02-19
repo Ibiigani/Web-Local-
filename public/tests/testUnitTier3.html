@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T3: Basic Functionality</title>
+
+    <!-- QUnit -->
+    <link rel="stylesheet"
+          href="https://code.jquery.com/qunit/qunit-2.21.0.css">
+    <script src="https://code.jquery.com/qunit/qunit-2.21.0.js"></script>
+
+    <style>
+        iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #aaa;
+            margin-top: 10px;
+        }
+
+        #qunit {
+            position: static !important;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Grid Application Tests</h1>
+
+<!-- Load the real app -->
+<iframe id="appFrame" src="../index.html"></iframe>
+
+<div id="qunit"></div>
+<div id="qunit-fixture"></div>
+
+<script>
+
+    //when the app has loaded, run tests
+    const iframe = document.getElementById("appFrame");
+    iframe.onload = function () {
+
+        //get display elements
+        let doc = iframe.contentDocument;
+        let displayInfoArea = doc.getElementById("squareInfoArea");
+
+        //get button elements
+        let t1Button = doc.getElementById("type1");
+        let t2Button = doc.getElementById("type2");
+        let t3Button = doc.getElementById("type3");
+        let remove = doc.getElementById("remove");
+        let reset = doc.getElementById("reset");
+        const buildCheckBox = doc.getElementById("buildCheckBox");
+        const displayCheckBox = doc.getElementById("displayCheckBox");
+        const activeType = doc.getElementById("activeType");
+
+        //load classes
+        const Type1 = iframe.contentWindow.Type1;
+
+        //get base model
+        let grid = iframe.contentWindow.getModelData();
+
+        //Tier 3: Basic functionality
+        QUnit.module("Grid buttons types", function () {
+
+            QUnit.test("Can remove from nothing", function (assert) {
+                remove.click();
+                let id = "btn_0_0";
+                let btn = doc.getElementById(id);
+                btn.click();
+
+                //check data and view, chich should not have changed anything
+                let data = grid.getArea(0, 0);
+                assert.equal(data.toString(), "0", id + " model has correct type");
+            });
+
+            QUnit.test("Can Add Type 1", function (assert) {
+                t1Button.click();
+                let id = "btn_0_0";
+                let btn = doc.getElementById(id);
+                btn.click();
+
+                //check data and view
+                let data = grid.getArea(0, 0);
+                assert.equal(data.toString(), "1", id + " model has correct type");
+
+                let btnText = btn.innerHTML.split("\n")[0];//get first line
+                assert.equal(btnText, "1", id + " text has correct starting value");
+
+                assert.equal(activeType.innerText.split('n')[0], "Active Type: 1", "Active Type number correct");
+
+                //reset to original state
+                remove.click();
+                btn.click();
+                data = grid.getArea(0, 0);
+                assert.equal(data.toString(), "0", id + " model has correct type");
+            });
+
+            QUnit.test("Can Add Type 2", function (assert) {
+                t2Button.click();
+                let id = "btn_1_0";
+                let btn = doc.getElementById(id);
+                btn.click();
+
+                let data = grid.getArea(1, 0);
+                assert.equal(data.toString(), "2", id + " model has correct type");
+
+                let btnText = btn.innerHTML.split("\n")[0];//get first line
+                assert.equal(btnText, "2", id + " text has correct starting value");
+                assert.equal(activeType.innerText.split('n')[0], "Active Type: 2", "Active Type number correct");
+
+                remove.click();
+                btn.click();
+                data = grid.getArea(1, 0);
+                assert.equal(data.toString(), "0", id + " model has correct type");
+            });
+
+            QUnit.test("Can Add Type 3", function (assert) {
+                t3Button.click();
+                let id = "btn_1_1";
+                let btn = doc.getElementById(id);
+                btn.click();
+
+                //check data and view
+                let data = grid.getArea(1, 1);
+                assert.equal(data.toString(), "3", id + " model has correct type");
+
+                let btnText = btn.innerHTML.split("\n")[0];//get first line
+                assert.equal(btnText, "3", id + " text has correct starting value");
+                assert.equal(activeType.innerText.split('n')[0], "Active Type: 3", "Active Type number correct");
+
+                remove.click();
+                btn.click();
+                data = grid.getArea(1, 1);
+                assert.equal(data.toString(), "0", id + " model has correct type");
+            });
+
+            QUnit.test("Can removal all", function (assert) {
+
+                //change a few squares
+                t1Button.click();
+                let id = "btn_0_0";
+                let btn00 = doc.getElementById(id);
+                btn00.click();
+                id = "btn_1_0";
+                let btn10 = doc.getElementById(id);
+                btn10.click();
+                id = "btn_1_1";
+                let btn11 = doc.getElementById(id);
+                btn11.click();
+
+                assert.equal(btn00.innerText.split('n')[0], "1", "Button updated correctly");
+                assert.equal(btn10.innerText.split('n')[0], "1", "Button updated correctly");
+                assert.equal(btn11.innerText.split('n')[0], "1", "Button updated correctly");
+
+                //click remove on the same squares
+                remove.click();
+                assert.equal(activeType.innerText.split('n')[0], "Active Type: 0", "Active Type number correct");
+                btn00.click();
+                btn10.click();
+                btn11.click();
+
+                for (let i = 0; i < grid.getRowSize(); i++) {
+                    for (let j = 0; j < grid.getColSize(); j++) {
+                        let id = "btn_" + i + "_" + j;
+                        let btn = doc.getElementById(id);
+                        let data = grid.getArea(i, j);
+                        assert.equal(data.toString(), "0", id + " has correct starting value in model");
+                        assert.equal(btn.innerText.split('\n')[0], "0", id + " has correct starting value in button");
+                    }
+                }
+
+            });
+
+            //check for observer
+            QUnit.test("Update model and see observer effect", function (assert) {
+                const square = grid.getArea(1, 1);
+                square.setType(new Type1())
+
+                let id = "btn_1_1";
+                let btn = doc.getElementById(id);
+                let btnText = btn.innerHTML.split("\n")[0];//get first line
+                assert.equal(btnText, "1", id + " text updated view observer");
+
+            });
+
+            QUnit.test("Can display info", function (assert) {
+
+                //place types
+                t1Button.click();
+                let id = "btn_0_0";
+                let btn = doc.getElementById(id);
+                btn.click();
+
+                //did it update with original position
+                let temp = displayInfoArea.innerHTML
+                temp = temp.split("\n")[0] //get first line
+                assert.equal(temp, "0 0 Type: 1", "Display correct after first update");
+
+                //move display location
+                displayCheckBox.checked = true;
+                id = "btn_2_2";
+                btn = doc.getElementById(id);
+                btn.click();
+                temp = displayInfoArea.innerHTML
+                temp = temp.split("\n")[0] //get first line
+                assert.equal(temp, "2 2 Type: 0", "Display can change position");
+
+                //does display update in new position
+                displayCheckBox.checked = false;
+                t2Button.click();
+                btn.click();
+                temp = displayInfoArea.innerHTML
+                temp = temp.split("\n")[0] //get first line
+                assert.equal(temp, "2 2 Type: 2", "Display updates in new position");
+
+                //does clicking elsewhere not affect it
+                t3Button.click();
+                id = "btn_1_1";
+                btn = doc.getElementById(id);
+                btn.click();
+                temp = displayInfoArea.innerHTML
+                temp = temp.split("\n")[0] //get first line
+                assert.equal(temp, "2 2 Type: 2", "Display holds with other updates");
+
+            });
+
+        });
+    };
+</script>
+
+</body>
+</html>

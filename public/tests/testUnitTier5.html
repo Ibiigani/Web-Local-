@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T5: Reset</title>
+
+    <!-- QUnit -->
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.21.0.css">
+    <script src="https://code.jquery.com/qunit/qunit-2.21.0.js"></script>
+
+    <style>
+        iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #aaa;
+            margin-top: 10px;
+        }
+
+        #qunit {
+            position: static !important;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Reset Tests</h1>
+
+<!-- Load the real app -->
+<iframe id="appFrame" src="../index.html"></iframe>
+
+<div id="qunit"></div>
+<div id="qunit-fixture"></div>
+
+<script>
+    const iframe = document.getElementById("appFrame");
+
+    iframe.onload = function () {
+        //get display elements
+        let doc = iframe.contentDocument;
+        let displayInfoArea = doc.getElementById("squareInfoArea");
+
+        //get button elements
+        let t1Button = doc.getElementById("type1");
+        let t2Button = doc.getElementById("type2");
+        let t3Button = doc.getElementById("type3");
+        let remove = doc.getElementById("remove");
+        let reset = doc.getElementById("reset");
+        const buildCheckBox = doc.getElementById("buildCheckBox");
+        const displayCheckBox = doc.getElementById("displayCheckBox");
+
+        //load classes
+        const Type1 = iframe.contentWindow.Type1;
+        const hiddenChar = iframe.contentWindow.hiddenChar
+
+        //get base model
+        let grid = iframe.contentWindow.getModelData();
+
+        //helper function to check if a reset actually resets the app
+        var resetStateCorrect = function (assert) {
+            grid = iframe.contentWindow.getModelData();
+
+            //data reset
+            for (let i = 0; i < grid.getRowSize(); i++) {
+                for (let j = 0; j < grid.getColSize(); j++) {
+                    let square = grid.getArea(i, j);
+                    assert.equal(square.toString(), "0", `${i} ${j} has correct starting value`);
+                }
+            }
+
+            //display info reset
+            let temp = displayInfoArea.innerHTML
+            temp = temp.split("\n")[0] //get first line
+            assert.equal(temp, "0 0 Type: 0", "Display correct initially");
+
+            assert.ok(buildCheckBox.checked, "Building checkbox starts checked");
+            assert.notOk(displayCheckBox.checked, "Display Info checkbox starts unchecked");
+        };
+
+
+        QUnit.module("Tier 5: Reset Button activate", function (hooks) {
+
+            hooks.beforeEach(function (assert) {
+                doc = iframe.contentDocument;
+                grid = iframe.contentWindow.getModelData();
+
+                // Ensure build mode
+                if (!buildCheckBox.checked)
+                    buildCheckBox.click();
+            });
+
+            QUnit.test("Reset", function (assert) {
+
+                //change grid, and check boxes
+                t3Button.click();
+                let id = "btn_0_0";
+                let btn = doc.getElementById(id);
+                btn.click();
+                buildCheckBox.click();
+                displayCheckBox.click();
+
+                reset.click();
+                grid = iframe.contentWindow.getModelData();
+
+                resetStateCorrect(assert);
+
+            });
+        });
+
+
+        QUnit.module("Tier 6: Reset Button maintain functionality", function (hooks) {
+
+            let doc, grid;
+            hooks.beforeEach(function (assert) {
+                doc = iframe.contentDocument;
+                grid = iframe.contentWindow.getModelData();
+            });
+
+
+            QUnit.test("Resets works with functionality", function (assert) {
+                reset.click();
+                grid = iframe.contentWindow.getModelData();
+
+                // --- Build mode: place a few types ---
+                t1Button.click();
+                let btn00 = doc.getElementById("btn_0_0");
+                btn00.click();
+
+                t2Button.click();
+                let btn02 = doc.getElementById("btn_0_2");
+                btn02.click();
+
+                t3Button.click();
+                let btn22 = doc.getElementById("btn_2_2");
+                btn22.click();
+
+                // verify build mode text visible
+                assert.equal(btn00.innerHTML.split("\n")[0], "1", "btn_0_0 shows type 1");
+                assert.equal(btn02.innerHTML.split("\n")[0], "2", "btn_0_2 shows type 2");
+                assert.equal(btn22.innerHTML.split("\n")[0], "3", "btn_2_2 shows type 3");
+
+                // --- Switch to play mode (visibility OFF) ---
+                buildCheckBox.click();
+                assert.notOk(buildCheckBox.checked, "Build mode disabled");
+
+                // squares should now be hidden
+                assert.equal(btn00.innerHTML.split("\n")[0], hiddenChar, "btn_0_0 hidden");
+                assert.equal(btn02.innerHTML.split("\n")[0], hiddenChar, "btn_0_2 hidden");
+                assert.equal(btn22.innerHTML.split("\n")[0], hiddenChar, "btn_2_2 hidden");
+
+                // --- Expose a square ---
+                btn02.click(); // expose in play mode
+
+                assert.equal(
+                    btn02.innerHTML.split("\n")[0],
+                    "2",
+                    "btn_0_2 exposed and shows correct value"
+                );
+            });
+
+
+        });
+
+    };
+
+
+</script>
+
+</body>
+</html>
+
+
