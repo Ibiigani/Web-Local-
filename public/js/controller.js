@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const grid1Element = document.getElementById("grid1");
   const grid2Element = document.getElementById("grid2");
-  const infoArea = document.getElementById("squareinfoArea");
+  const infoArea = document.getElementById("squareInfoArea");
   const statusArea = document.getElementById("statusArea");
   const buildCheckBox = document.getElementById("buildCheckBox");
   const displayCheckBox = document.getElementById("displayCheckBox");
@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let c = 0; c < 3; c++) {
 
       const button = document.createElement("button");
+      button.id = `btn_${r}_${c}`;
       container.appendChild(button);
 
       
